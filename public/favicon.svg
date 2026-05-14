@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="10" fill="#0F0E0D"/>
+  <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" stroke="#F5A623" stroke-width="2" fill="none"/>
+  <g transform="translate(24,24)">
+    <circle r="3.5" stroke="#F5A623" stroke-width="1.5" fill="none"/>
+    <line x1="0"    y1="-9"    x2="0"    y2="-4.5"  stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="0"    y1="4.5"   x2="0"    y2="9"     stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-7.8" y1="-4.5"  x2="-3.9" y2="-2.25" stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="3.9"  y1="2.25"  x2="7.8"  y2="4.5"   stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="7.8"  y1="-4.5"  x2="3.9"  y2="-2.25" stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="-3.9" y1="2.25"  x2="-7.8" y2="4.5"   stroke="#F5A623" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>
