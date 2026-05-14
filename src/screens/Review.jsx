@@ -21,6 +21,8 @@ export default function Review({ accessToken, photos, setPhotos, onLibrary }) {
   const [cardPos, setCardPos]       = useState({ x: 0, y: 0, op: 1 })
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [error, setError]           = useState('')
+  const [confirmed, setConfirmed]   = useState(false) // user approved tagging cost
+  const [skipTagging, setSkipTagging] = useState(false)
 
   const touchOrigin = useRef(null)
   const tagging     = useRef(new Set())
@@ -41,12 +43,12 @@ export default function Review({ accessToken, photos, setPhotos, onLibrary }) {
     }
   }, [])
 
-  // Tag photos ahead of the current one as new photos arrive or index moves
+  // Tag photos ahead of the current one — only after user confirms cost
   useEffect(() => {
-    if (!apiKey || photos.length === 0) return
+    if (!confirmed || skipTagging || !apiKey || photos.length === 0) return
     const end = Math.min(photos.length, idx + LOOKAHEAD)
     for (let i = idx; i < end; i++) queueTag(photos[i])
-  }, [photos.length, idx])
+  }, [photos.length, idx, confirmed])
 
   async function loadBatch(pageToken) {
     setLoading(true)
@@ -205,6 +207,94 @@ export default function Review({ accessToken, photos, setPhotos, onLibrary }) {
             Load more photos
           </button>
         )}
+      </div>
+    )
+  }
+
+  // ── Cost confirmation overlay ────────────────────────────────────────────────
+
+  const alreadyTagged = Object.values(meta).filter(m => m.score != null).length
+  const toTag = Math.max(0, photos.length - alreadyTagged)
+
+  if (!confirmed && !loading && photos.length > 0) {
+    const firstPhoto = photos[0]
+    return (
+      <div className="relative w-screen h-[100dvh] overflow-hidden bg-bg-base">
+        {/* Dimmed first photo as backdrop */}
+        <img
+          src={photoUrl(firstPhoto.baseUrl, 800)}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0" style={{ background: 'rgba(15,14,13,0.6)' }} />
+
+        {/* Card */}
+        <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
+          <div className="w-full max-w-sm bg-bg-surface border border-border-dim rounded-2xl p-6 flex flex-col gap-5">
+
+            <div>
+              <p className="font-display text-text-primary text-2xl mb-2">
+                Ready to tag
+              </p>
+              <p className="text-text-secondary text-sm leading-relaxed">
+                bkeeper will use your Anthropic key to score and tag each photo
+                in the background as you review.
+              </p>
+            </div>
+
+            {/* Cost breakdown */}
+            <div className="bg-bg-elevated rounded-xl p-4 flex flex-col gap-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-text-secondary">Photos found</span>
+                <span className="text-text-primary font-mono">{photos.length}{nextToken ? '+' : ''}</span>
+              </div>
+              {alreadyTagged > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-text-secondary">Already tagged</span>
+                  <span className="text-text-primary font-mono">{alreadyTagged}</span>
+                </div>
+              )}
+              <div className="w-full h-px bg-border-dim my-1" />
+              <div className="flex justify-between text-sm">
+                <span className="text-text-secondary">To tag</span>
+                <span className="text-text-primary font-mono">{toTag}{nextToken ? '+' : ''}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-text-secondary text-sm">Estimated cost</span>
+                <span className="text-accent font-mono font-medium">
+                  ~${estimateCost(toTag)}{nextToken ? '+' : ''}
+                </span>
+              </div>
+              {nextToken && (
+                <p className="text-text-disabled text-[11px] leading-snug mt-1">
+                  Your library is larger than the first batch — final cost may be higher.
+                  Set a spend limit at console.anthropic.com to stay in control.
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={() => setConfirmed(true)}
+                className="h-[52px] w-full bg-accent text-bg-base font-medium rounded-[10px] text-base"
+              >
+                Tag as I review · ~${estimateCost(toTag)}{nextToken ? '+' : ''}
+              </button>
+              <button
+                onClick={() => { setSkipTagging(true); setConfirmed(true) }}
+                className="h-[44px] w-full text-text-secondary text-sm rounded-[10px]
+                           border border-border-dim hover:text-text-primary transition-colors"
+              >
+                Browse without tagging
+              </button>
+            </div>
+
+            <p className="text-text-disabled text-[11px] text-center leading-snug">
+              Charges appear on your Anthropic account · ~$0.30 per 200 photos
+            </p>
+          </div>
+        </div>
       </div>
     )
   }
